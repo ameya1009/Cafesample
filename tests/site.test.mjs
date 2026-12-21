@@ -223,3 +223,56 @@ test("accessibility landmarks, skip-link, unique nav aria-labels, focus-visible,
     "css/style.css @media (prefers-reduced-motion: reduce) must disable animations/delays and keep hero/reveal elements visible",
   );
 });
+
+test("guest stepper controls have accessible labels, live region, and zero orphaned label elements", () => {
+  for (const id of ["g-minus", "g-plus"]) {
+    const buttonMatch = html.match(new RegExp(`<button\\b[^>]*\\bid="${id}"[^>]*>`, "i"));
+    assert.ok(buttonMatch, `index.html must include <button id="${id}">`);
+    const ariaLabelMatch = buttonMatch[0].match(/\baria-label="([^"]+)"/i);
+    assert.ok(
+      ariaLabelMatch && ariaLabelMatch[1].trim().length > 0,
+      `#${id} must have a non-empty aria-label attribute`,
+    );
+  }
+
+  const countMatch = html.match(/<span\b[^>]*\bid="g-count"[^>]*>/i);
+  assert.ok(countMatch, 'index.html must include <span id="g-count">');
+  assert.match(
+    countMatch[0],
+    /\baria-live="polite"/i,
+    '#g-count must include aria-live="polite"',
+  );
+
+  assert.match(
+    html,
+    /<span\b[^>]*\bclass="stepper-label"[^>]*\bid="guests-label"[^>]*>/i,
+    'index.html must include <span class="stepper-label" id="guests-label">',
+  );
+  assert.match(
+    html,
+    /<div\b(?=[^>]*\bclass="stepper")(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="guests-label")[^>]*>/i,
+    '.stepper must include role="group" and aria-labelledby="guests-label"',
+  );
+  assert.match(
+    css,
+    /\.form-group\s+label,\s*[\r\n]+\s*\.form-group\s+\.stepper-label\s*\{/,
+    "css/style.css must share .form-group label typography with .form-group .stepper-label",
+  );
+
+  const labelTags = [...html.matchAll(/<label\b([^>]*)>/gi)];
+  assert.ok(labelTags.length > 0, "Expected form <label> elements in index.html");
+  for (const match of labelTags) {
+    const attrs = match[1];
+    const forMatch = attrs.match(/\bfor="([^"]+)"/i);
+    assert.ok(
+      forMatch && forMatch[1].trim().length > 0,
+      `Orphaned <label${attrs}> found without a non-empty for attribute`,
+    );
+    const targetId = forMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(
+      html,
+      new RegExp(`\\bid="${targetId}"`),
+      `<label for="${forMatch[1].trim()}"> does not match any element id in index.html`,
+    );
+  }
+});

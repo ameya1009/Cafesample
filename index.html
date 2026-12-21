@@ -474,11 +474,11 @@
             </div>
           </div>
           <div class="form-group">
-            <label>Guests</label>
-            <div class="stepper">
-              <button type="button" id="g-minus">−</button>
-              <span id="g-count">2</span>
-              <button type="button" id="g-plus">+</button>
+            <span class="stepper-label" id="guests-label">Guests</span>
+            <div class="stepper" role="group" aria-labelledby="guests-label">
+              <button type="button" id="g-minus" aria-label="Decrease guests">−</button>
+              <span id="g-count" aria-live="polite">2</span>
+              <button type="button" id="g-plus" aria-label="Increase guests">+</button>
             </div>
           </div>
           <button type="submit" class="btn-primary full-w" id="btn-confirm">Confirm Reservation</button>
