@@ -225,54 +225,60 @@ test("accessibility landmarks, skip-link, unique nav aria-labels, focus-visible,
 });
 
 test("guest stepper controls have accessible labels, live region, and zero orphaned label elements", () => {
+  const htmlWithoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
+
   for (const id of ["g-minus", "g-plus"]) {
-    const buttonMatch = html.match(new RegExp(`<button\\b[^>]*\\bid="${id}"[^>]*>`, "i"));
+    const buttonMatch = htmlWithoutComments.match(
+      new RegExp(`<button\\b[^>]*\\sid="${id}"[^>]*>`, "i"),
+    );
     assert.ok(buttonMatch, `index.html must include <button id="${id}">`);
-    const ariaLabelMatch = buttonMatch[0].match(/\baria-label="([^"]+)"/i);
+    const ariaLabelMatch = buttonMatch[0].match(/(?:^|\s)aria-label="([^"]*)"/i);
     assert.ok(
       ariaLabelMatch && ariaLabelMatch[1].trim().length > 0,
       `#${id} must have a non-empty aria-label attribute`,
     );
   }
 
-  const countMatch = html.match(/<span\b[^>]*\bid="g-count"[^>]*>/i);
+  const countMatch = htmlWithoutComments.match(/<span\b[^>]*\sid="g-count"[^>]*>/i);
   assert.ok(countMatch, 'index.html must include <span id="g-count">');
   assert.match(
     countMatch[0],
-    /\baria-live="polite"/i,
+    /(?:^|\s)aria-live="polite"/i,
     '#g-count must include aria-live="polite"',
   );
 
   assert.match(
-    html,
-    /<span\b[^>]*\bclass="stepper-label"[^>]*\bid="guests-label"[^>]*>/i,
+    htmlWithoutComments,
+    /<span\b(?=[^>]*\sclass="(?:[^"]*\s)?stepper-label(?:\s[^"]*)?")(?=[^>]*\sid="guests-label")[^>]*>/i,
     'index.html must include <span class="stepper-label" id="guests-label">',
   );
   assert.match(
-    html,
-    /<div\b(?=[^>]*\bclass="stepper")(?=[^>]*\brole="group")(?=[^>]*\baria-labelledby="guests-label")[^>]*>/i,
+    htmlWithoutComments,
+    /<div\b(?=[^>]*\sclass="(?:[^"]*\s)?stepper(?:\s[^"]*)?")(?=[^>]*\srole="group")(?=[^>]*\saria-labelledby="guests-label")[^>]*>/i,
     '.stepper must include role="group" and aria-labelledby="guests-label"',
   );
   assert.match(
     css,
-    /\.form-group\s+label,\s*[\r\n]+\s*\.form-group\s+\.stepper-label\s*\{/,
+    /\.form-group\s+label,\s*\.form-group\s+\.stepper-label\s*\{/,
     "css/style.css must share .form-group label typography with .form-group .stepper-label",
   );
 
-  const labelTags = [...html.matchAll(/<label\b([^>]*)>/gi)];
+  const labelTags = [...htmlWithoutComments.matchAll(/<label\b([^>]*)>/gi)];
   assert.ok(labelTags.length > 0, "Expected form <label> elements in index.html");
   for (const match of labelTags) {
     const attrs = match[1];
-    const forMatch = attrs.match(/\bfor="([^"]+)"/i);
+    const forMatch = attrs.match(/(?:^|\s)for="([^"]*)"/i);
     assert.ok(
       forMatch && forMatch[1].trim().length > 0,
       `Orphaned <label${attrs}> found without a non-empty for attribute`,
     );
     const targetId = forMatch[1].trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(
-      html,
-      new RegExp(`\\bid="${targetId}"`),
-      `<label for="${forMatch[1].trim()}"> does not match any element id in index.html`,
+    assert.ok(
+      new RegExp(
+        `<(?:input|select|textarea|button|meter|output|progress)\\b[^>]*\\sid="${targetId}"`,
+        "i",
+      ).test(htmlWithoutComments),
+      `<label for="${forMatch[1].trim()}"> must reference a labelable form control id in index.html`,
     );
   }
 });
