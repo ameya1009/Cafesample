@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- Custom Cursor -->
   <div id="cursor" aria-hidden="true">
@@ -33,7 +34,7 @@
   </div>
 
   <!-- Navigation -->
-  <nav id="navbar">
+  <nav id="navbar" aria-label="Primary navigation">
     <a href="#hero" class="nav-logo">AURUM</a>
     <ul class="nav-links">
       <li><a href="#experience">The Room</a></li>
@@ -44,6 +45,7 @@
     <a href="#reserve" class="nav-cta">Reserve a Table</a>
   </nav>
 
+  <main id="main-content">
   <!-- ═══════════════════════════════════════════
        SECTION 1 — HERO (YouTube Video BG)
   ════════════════════════════════════════════ -->
@@ -472,11 +474,11 @@
             </div>
           </div>
           <div class="form-group">
-            <label>Guests</label>
-            <div class="stepper">
-              <button type="button" id="g-minus">−</button>
-              <span id="g-count">2</span>
-              <button type="button" id="g-plus">+</button>
+            <span class="stepper-label" id="guests-label">Guests</span>
+            <div class="stepper" role="group" aria-labelledby="guests-label">
+              <button type="button" id="g-minus" aria-label="Decrease guests">−</button>
+              <span id="g-count" aria-live="polite">2</span>
+              <button type="button" id="g-plus" aria-label="Increase guests">+</button>
             </div>
           </div>
           <button type="submit" class="btn-primary full-w" id="btn-confirm">Confirm Reservation</button>
@@ -488,6 +490,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <!-- Footer -->
   <footer id="footer">
@@ -496,7 +499,7 @@
         <span class="footer-logo">AURUM</span>
         <p>Specialty coffee for the intentional mind.</p>
       </div>
-      <nav class="footer-nav">
+      <nav class="footer-nav" aria-label="Footer navigation">
         <a href="#hero">Home</a>
         <a href="#experience">The Room</a>
         <a href="#origins">Origins</a>
