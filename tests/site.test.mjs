@@ -211,10 +211,15 @@ test("accessibility landmarks, skip-link, unique nav aria-labels, focus-visible,
 
   assert.match(css, /\.skip-link\s*\{/, "css/style.css must define .skip-link styles");
   assert.match(css, /\.skip-link:focus\s*\{/, "css/style.css must define .skip-link:focus styles");
-  assert.match(css, /:focus-visible\b/, "css/style.css must define :focus-visible focus ring styles");
+  assert.match(css, /:focus-visible\b[\s\S]*?outline:\s*2px\s+solid\s+var\(--amber\)/, "css/style.css must define :focus-visible outline styles");
   assert.match(
     css,
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)/,
-    "css/style.css must include @media (prefers-reduced-motion: reduce)",
+    /\.form-group\s+input:focus-visible[\s\S]*?\.form-group\s+select:focus-visible/,
+    "css/style.css must ensure .form-group input/select :focus-visible overrides .form-group input outline: none",
+  );
+  assert.match(
+    css,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*animation-duration:\s*0\.01ms\s*!important;[\s\S]*animation-delay:\s*0s\s*!important;[\s\S]*transition-duration:\s*0\.01ms\s*!important;[\s\S]*transition-delay:\s*0s\s*!important;[\s\S]*\.hero-headline\s+\.line[\s\S]*\.reveal-el/,
+    "css/style.css @media (prefers-reduced-motion: reduce) must disable animations/delays and keep hero/reveal elements visible",
   );
 });

@@ -39,7 +39,10 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-[tabindex]:focus-visible {
+textarea:focus-visible,
+[tabindex]:focus-visible,
+.form-group input:focus-visible,
+.form-group select:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
@@ -327,8 +330,21 @@ body.cursor-hover .cursor-ring {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
-  .reveal-el { opacity: 1; transform: none; }
+  .hero-tag,
+  .hero-headline .line,
+  .hero-sub,
+  .hero-actions,
+  .scroll-cue,
+  .reveal-el {
+    opacity: 1;
+    transform: none;
+  }
+  .hud {
+    opacity: 1;
+  }
 }
