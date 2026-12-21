@@ -190,3 +190,31 @@ test("reservation form handler and guest stepper markup and runtime behavior wor
   assert.equal(elements.get("res-form").style.display, "none");
   assert.equal(elements.get("res-success").getAttribute("hidden"), null);
 });
+
+test("accessibility landmarks, skip-link, unique nav aria-labels, focus-visible, and reduced-motion rules exist", () => {
+  assert.match(html, /<main\b[^>]*id="main-content"/, "index.html must include <main id=\"main-content\">");
+  assert.match(html, /<\/main>/, "index.html must close </main>");
+  assert.match(
+    html,
+    /<a\b[^>]*class="skip-link"[^>]*href="#main-content"/,
+    "index.html must include .skip-link pointing to #main-content",
+  );
+
+  const navTags = [...html.matchAll(/<nav\b([^>]*)>/gi)].map((m) => m[1]);
+  assert.equal(navTags.length, 2, `Expected 2 <nav> landmarks, found ${navTags.length}`);
+  const navLabels = navTags.map((attrs) => {
+    const labelMatch = attrs.match(/\baria-label="([^"]+)"/i);
+    assert.ok(labelMatch && labelMatch[1].trim().length > 0, `<nav${attrs}> must have a non-empty aria-label`);
+    return labelMatch[1].trim();
+  });
+  assert.equal(new Set(navLabels).size, navLabels.length, "All <nav> aria-label values must be unique");
+
+  assert.match(css, /\.skip-link\s*\{/, "css/style.css must define .skip-link styles");
+  assert.match(css, /\.skip-link:focus\s*\{/, "css/style.css must define .skip-link:focus styles");
+  assert.match(css, /:focus-visible\b/, "css/style.css must define :focus-visible focus ring styles");
+  assert.match(
+    css,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)/,
+    "css/style.css must include @media (prefers-reduced-motion: reduce)",
+  );
+});
